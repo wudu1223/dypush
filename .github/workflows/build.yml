@@ -1,0 +1,26 @@
+name: Build DyPush Tweak
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Xcode commandline & setup Theos
+        run: |
+          xcode-select --install || true
+          git clone --recursive https://github.com/theos/theos.git ~/theos
+          echo "export THEOS=$HOME/theos" >> ~/.zshrc
+          source ~/.zshrc
+      - name: Build Tweak
+        run: |
+          source ~/.zshrc
+          make clean
+          make
+      - name: Upload dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: dypush-dylib
+          path: .theos/obj/*.dylib
